@@ -77,13 +77,12 @@ const records: BorrowRecord[] = [];
 // ------------------------------------------------------------------------------
 
 function addBooks(...newBooks: Book[]): void {
-    const isDuplicate = newBooks.some(
-        (newBook) =>
-            books.some((book) => book.id === newBook.id) ||
-            new Set(newBooks.map((newBook) => newBook.id)).size !==
-                newBooks.length,
-    );
-    isDuplicate ? fail("Trùng ID") : books.push(...newBooks);
+    const ids = new Set(books.map((book) => book.id));
+    for (const { id } of newBooks) {
+        if (ids.has(id)) fail(`Trùng ID: ${id}`);
+        ids.add(id);
+    }
+    books.push(...newBooks);
 }
 
 // ----------------------------------------------------------------------------------------------------
@@ -136,14 +135,22 @@ function fail(message: string): never {
 }
 
 try {
-    addBooks({
-        id: 5,
-        title: "Test book",
-        author: "ABC",
-        status: "available",
-    });
+    addBooks(
+        {
+            id: 1,
+            title: "Test book 1",
+            author: "ABC",
+            status: "available",
+        },
+        {
+            id: 1,
+            title: "Test book 2",
+            author: "ABC",
+            status: "available",
+        },
+    );
 } catch (error) {
-    console.error("Có lỗi xảy ra");
+    console.error(error instanceof Error ? error.message : error);
 }
 
 // 3.6 loadBooks(): hàm async, trả về Promise<Book[]>
